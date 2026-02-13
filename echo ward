@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Echo Ward - Horror Game Demo</title>
+<style>
+body {
+  margin: 0;
+  background: black;
+  color: white;
+  font-family: monospace;
+  overflow: hidden;
+}
+#fear {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  font-size: 20px;
+}
+#monster {
+  position: absolute;
+  width: 50px;
+  height: 50px;
+  background: red;
+  border-radius: 50%;
+}
+</style>
+</head>
+
+<body>
+<div id="fear">Fear: 0%</div>
+<div id="monster"></div>
+
+<script>
+let player = { x: 200, y: 200, fear: 0 };
+let monster = document.getElementById("monster");
+let fearUI = document.getElementById("fear");
+
+document.addEventListener("mousemove", (e) => {
+  player.x = e.clientX;
+  player.y = e.clientY;
+});
+
+setInterval(() => {
+  // Fear rises when monster is close
+  let mx = monster.offsetLeft;
+  let my = monster.offsetTop;
+  let dist = Math.hypot(player.x - mx, player.y - my);
+
+  if (dist < 150) player.fear += 1;
+  else player.fear -= 0.5;
+
+  player.fear = Math.max(0, Math.min(100, player.fear));
+  fearUI.innerText = "Fear: " + Math.floor(player.fear) + "%";
+
+  // Monster chases when fear is high
+  if (player.fear > 50) {
+    monster.style.left = mx + (player.x - mx) * 0.05 + "px";
+    monster.style.top = my + (player.y - my) * 0.05 + "px";
+  } else {
+    // random movement
+    monster.style.left = Math.random() * window.innerWidth + "px";
+    monster.style.top = Math.random() * window.innerHeight + "px";
+  }
+
+  // Screen glitch effect
+  document.body.style.background = player.fear > 70 ? "darkred" : "black";
+
+}, 100);
+</script>
+</body>
+</html>
